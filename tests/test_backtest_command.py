@@ -63,11 +63,25 @@ def seed_daily(
 
 def seed_broker(cache_dir: Path, symbol: str, days: list[date], *, span: DateSpan) -> None:
     rows = []
+    activity = [{
+        "broker_code": "MIR",
+        "bfreq": 1,
+        "blot": 1,
+        "bval": "100",
+        "bavg_per_share": "100",
+        "sfreq": 1,
+        "slot": 1,
+        "sval": "50",
+        "savg_per_share": "50",
+        "nlot": 1,
+        "nval": "50",
+        "navg_per_share": "50",
+    }]
     for day in days:
         row = CachedBrokerSummaryDay(
             symbol=symbol,
             date=day,
-            summary=[],
+            summary=activity,
             provenance=Provenance(
                 source="sectors",
                 retrieved_at=datetime(2026, 9, 2, 16, 0, 0, tzinfo=ZoneInfo("Asia/Jakarta")),
@@ -661,7 +675,23 @@ def test_backtest_reconstitutes_universe_and_liquidates_removed_holdings(monkeyp
     seed_universe(cache_dir, ["BBCA"], date(2026, 8, 1))
     seed_universe(cache_dir, ["ASII"], date(2026, 8, 11))
     seed_win_loss_history(cache_dir, "BBCA")
-    seed_win_loss_history(cache_dir, "ASII")
+    # ASII joins mid-window and has no cache before its active tenure.
+    seed_daily(
+        cache_dir,
+        "ASII",
+        [
+            (date(2026, 8, 10), "110"),
+            (date(2026, 8, 11), "99"),
+            (date(2026, 8, 12), "108.9"),
+        ],
+        span=DateSpan(start=date(2026, 8, 10), end=date(2026, 8, 12)),
+    )
+    seed_broker(
+        cache_dir,
+        "ASII",
+        [date(2026, 8, 10), date(2026, 8, 11), date(2026, 8, 12)],
+        span=DateSpan(start=date(2026, 8, 10), end=date(2026, 8, 12)),
+    )
 
     result, output, error = run_backtest(
         monkeypatch,
