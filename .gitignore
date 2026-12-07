@@ -23,3 +23,7 @@ __pycache__/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local agent worktrees and generated sweep output
+.claude/
+/output/sweep/
