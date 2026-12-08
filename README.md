@@ -58,7 +58,7 @@ Run the Daily Pipeline after IDX closes, Monday–Friday at **16:15 WIB** (`Asia
 
 ```cron
 CRON_TZ=Asia/Jakarta
-15 16 * * 1-5 /home/faiz/KIM/repos/kim-sectors/scripts/run_daily_cron.sh >> /home/faiz/KIM/repos/kim-sectors/output/logs/daily-cron.log 2>&1
+15 16 * * 1-5 /home/faiz/kim/repos/kim-sectors/scripts/run_daily_cron.sh >> /home/faiz/kim/repos/kim-sectors/output/logs/daily-cron.log 2>&1
 ```
 
 The command is also directly runnable:
